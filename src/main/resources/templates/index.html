@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Real-time visibility into application health and deployments.">
+    <title>DeployPulse | Deployment overview</title>
+    <script src="/js/theme.js" th:src="@{/js/theme.js}"></script>
+    <link rel="icon" type="image/svg+xml" href="/images/pulse.svg" th:href="@{/images/pulse.svg}">
+    <link rel="stylesheet" href="/css/dashboard.css" th:href="@{/css/dashboard.css}">
+    <script defer src="/js/dashboard.js" th:src="@{/js/dashboard.js}"></script>
+</head>
+<body th:data-info-url="@{/api/info}" th:data-status-url="@{/api/status}" th:data-health-url="@{/actuator/health}">
+<svg class="svg-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="icon-pulse" viewBox="0 0 24 24">
+        <path d="M2 12h5l3-7 4 14 3-7h5"/>
+    </symbol>
+    <symbol id="icon-package" viewBox="0 0 24 24">
+        <path d="m12 3 9 5v8l-9 5-9-5V8l9-5Zm0 9v9M3 8l9 4 9-4M7.5 5.5l9 4.5"/>
+    </symbol>
+    <symbol id="icon-build" viewBox="0 0 24 24">
+        <path d="M9 4 7 20m10-16-2 16M4 9h16M3 15h16"/>
+    </symbol>
+    <symbol id="icon-layers" viewBox="0 0 24 24">
+        <path d="m12 3 9 5-9 5-9-5 9-5ZM3 12l9 5 9-5M3 16l9 5 9-5"/>
+    </symbol>
+    <symbol id="icon-clock" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>
+    </symbol>
+    <symbol id="icon-file" viewBox="0 0 24 24">
+        <path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8l-5-5Zm0 0v5h5M9 12h6m-6 4h6"/>
+    </symbol>
+    <symbol id="icon-terminal" viewBox="0 0 24 24">
+        <rect x="3" y="5" width="18" height="14" rx="2"/><path d="m7 10 2 2-2 2m5 0h4"/>
+    </symbol>
+    <symbol id="icon-refresh" viewBox="0 0 24 24">
+        <path d="M20 10a8 8 0 0 0-13-4L4 9m0 0V4m0 5h5m-5 5a8 8 0 0 0 13 4l3-3m0 0v5m0-5h-5"/>
+    </symbol>
+    <symbol id="icon-sun" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>
+    </symbol>
+    <symbol id="icon-moon" viewBox="0 0 24 24">
+        <path d="M20.8 14.1A9 9 0 0 1 9.9 3.2a9 9 0 1 0 10.9 10.9Z"/>
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 24 24">
+        <path d="M7 17 17 7M7 7h10v10"/>
+    </symbol>
+</svg>
+
+<a class="skip-link" href="#main">Skip to dashboard</a>
+<header class="site-header">
+    <div class="container masthead">
+        <div class="brand">
+            <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#icon-pulse"/></svg></span>
+            <div>
+                <div class="brand-name">DeployPulse</div>
+                <p>Real-time visibility into application health and deployments.</p>
+            </div>
+        </div>
+        <div class="header-controls">
+            <span id="header-health" class="status-pill" data-state="loading" role="status">
+                <span class="dot" aria-hidden="true"></span><span id="header-health-text">Checking health</span>
+            </span>
+            <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Light theme" aria-pressed="false">
+                <svg class="icon sun-icon" aria-hidden="true"><use href="#icon-sun"/></svg>
+                <svg class="icon moon-icon" aria-hidden="true"><use href="#icon-moon"/></svg>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main id="main" class="container dashboard" tabindex="-1">
+    <section class="overview" aria-labelledby="overview-heading">
+        <div class="overview-heading">
+            <h1 id="overview-heading">Deployment overview</h1>
+            <div class="refresh-indicator">
+                <svg class="icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
+                <span>Auto-refresh <span class="refresh-interval">/ 5s</span></span>
+            </div>
+        </div>
+        <p id="connection-message" class="connection-message" data-state="loading" role="status" hidden>Loading deployment data…</p>
+        <noscript><p class="connection-message" data-state="unavailable">Enable JavaScript to view live deployment data.</p></noscript>
+        <dl class="overview-grid">
+            <div class="metric">
+                <dt><span class="metric-icon blue"><svg class="icon" aria-hidden="true"><use href="#icon-package"/></svg></span>Application version</dt>
+                <dd data-info="version">—</dd>
+            </div>
+            <div class="metric">
+                <dt><span class="metric-icon violet"><svg class="icon" aria-hidden="true"><use href="#icon-build"/></svg></span>Build number</dt>
+                <dd data-info="buildNumber">—</dd>
+            </div>
+            <div class="metric">
+                <dt><span class="metric-icon amber"><svg class="icon" aria-hidden="true"><use href="#icon-layers"/></svg></span>Environment</dt>
+                <dd data-info="environment">—</dd>
+            </div>
+            <div class="metric">
+                <dt><span class="metric-icon teal"><svg class="icon" aria-hidden="true"><use href="#icon-clock"/></svg></span>Application uptime</dt>
+                <dd data-runtime="formattedUptime">—</dd>
+            </div>
+        </dl>
+    </section>
+
+    <section class="panel health-panel" aria-labelledby="health-heading">
+        <div class="panel-heading">
+            <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-pulse"/></svg></span>
+            <h2 id="health-heading">Application health</h2>
+        </div>
+        <div class="health-content">
+            <div id="health-card" class="health-card" data-state="loading">
+                <span class="health-icon"><svg class="icon" aria-hidden="true"><use href="#icon-pulse"/></svg></span>
+                <div>
+                    <p id="health-label" class="health-label">Checking health</p>
+                    <p id="health-description" class="health-description">Waiting for Spring Boot Actuator.</p>
+                </div>
+            </div>
+            <dl class="health-facts">
+                <div>
+                    <dt>Runtime status</dt>
+                    <dd id="runtime-state" class="state-value" data-state="loading">
+                        <span class="dot" aria-hidden="true"></span><span id="runtime-label">Checking</span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Health endpoint</dt>
+                    <dd id="endpoint-state" class="state-value" data-state="loading">
+                        <span class="dot" aria-hidden="true"></span><span id="endpoint-label">Checking</span>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Last successful refresh</dt>
+                    <dd><time id="last-refresh">—</time></dd>
+                </div>
+            </dl>
+        </div>
+    </section>
+
+    <div class="details-grid">
+        <section class="panel details-panel" aria-labelledby="release-heading">
+            <div class="panel-heading">
+                <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-file"/></svg></span>
+                <h2 id="release-heading">Release information</h2>
+            </div>
+            <dl class="detail-list">
+                <div><dt>Application name</dt><dd data-info="application">—</dd></div>
+                <div><dt>Version</dt><dd class="mono" data-info="version">—</dd></div>
+                <div><dt>Build number</dt><dd class="mono" data-info="buildNumber">—</dd></div>
+                <div><dt>Git commit hash</dt><dd class="mono" data-info="commitHash">—</dd></div>
+                <div><dt>Build timestamp</dt><dd><time data-info="buildTime">—</time></dd></div>
+                <div><dt>Startup timestamp</dt><dd><time data-runtime="startupTime">—</time></dd></div>
+            </dl>
+        </section>
+        <section class="panel details-panel" aria-labelledby="runtime-heading">
+            <div class="panel-heading">
+                <span class="section-icon"><svg class="icon" aria-hidden="true"><use href="#icon-terminal"/></svg></span>
+                <h2 id="runtime-heading">Runtime information</h2>
+            </div>
+            <dl class="detail-list">
+                <div><dt>Java runtime</dt><dd class="mono" data-info="javaVersion">—</dd></div>
+                <div><dt>Spring Boot</dt><dd class="mono" data-info="springBootVersion">—</dd></div>
+                <div><dt>Application uptime</dt><dd class="mono" data-runtime="formattedUptime">—</dd></div>
+                <div><dt>Deployment platform</dt><dd data-info="platform">—</dd></div>
+                <div id="hostname-row" hidden><dt>Instance hostname</dt><dd class="mono" data-info="hostname">—</dd></div>
+            </dl>
+        </section>
+    </div>
+</main>
+
+<footer class="site-footer">
+    <div class="container footer-content">
+        <p><svg class="icon" aria-hidden="true"><use href="#icon-pulse"/></svg>DeployPulse — Built for continuous delivery.</p>
+        <a href="/actuator/health" th:href="@{/actuator/health}">Health endpoint
+            <svg class="icon" aria-hidden="true"><use href="#icon-arrow"/></svg>
+        </a>
+    </div>
+</footer>
+</body>
+</html>
