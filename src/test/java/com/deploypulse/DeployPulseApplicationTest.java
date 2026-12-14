@@ -21,6 +21,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.springframework.boot.SpringApplication;
+import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.health.contributor.Health;
 import org.springframework.boot.health.contributor.HealthIndicator;
 import org.springframework.boot.health.registry.HealthContributorRegistry;
@@ -72,6 +73,19 @@ class DeployPulseApplicationTest {
         assertTrue(response.body().contains("data-health-url=\"/actuator/health\""));
         assertTrue(response.body().contains("id=\"theme-toggle\""));
         assertTrue(response.body().contains("Checking health"));
+
+        Map<String, Object> variables = Map.of("PORT", "0", "SERVER_SERVLET_CONTEXT_PATH", "/deploypulse");
+        try (ConfigurableApplicationContext namedContext = startWith(variables)) {
+            HttpResponse<String> namedDashboard = get(namedContext, "/deploypulse/");
+
+            assertEquals(200, namedDashboard.statusCode());
+            for (String path : new String[] {
+                "/css/dashboard.css", "/js/theme.js", "/js/dashboard.js", "/images/pulse.svg",
+                "/api/info", "/api/status", "/actuator/health"
+            }) {
+                assertTrue(namedDashboard.body().contains("\"/deploypulse" + path + "\""), path);
+            }
+        }
     }
 
     @Test
@@ -169,7 +183,7 @@ class DeployPulseApplicationTest {
     }
 
     private static ConfigurableApplicationContext startWith(Map<String, Object> variables) {
-        SpringApplication application = new SpringApplication(DeployPulseApplication.class);
+        SpringApplication application = new DeployPulseApplication().configure(new SpringApplicationBuilder()).build();
         String sourceName = StandardEnvironment.SYSTEM_ENVIRONMENT_PROPERTY_SOURCE_NAME;
         application.addInitializers(
             ctx -> ctx.getEnvironment().getPropertySources().replace(
