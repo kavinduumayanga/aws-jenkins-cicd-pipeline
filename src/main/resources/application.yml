@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: DeployPulse
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: never
+    include-stacktrace: never
+
+deploypulse:
+  version: ${APP_VERSION:}
+  build-number: ${BUILD_NUMBER:local}
+  commit-hash: ${GIT_COMMIT:unknown}
+  build-time: ${BUILD_TIME:}
+  environment: ${APP_ENV:local}
+  platform: ${APP_PLATFORM:local}
+  expose-instance-hostname: ${EXPOSE_INSTANCE_HOSTNAME:false}
+
+management:
+  endpoints:
+    access:
+      default: none
+    web:
+      discovery:
+        enabled: false
+      exposure:
+        include: health
+  endpoint:
+    health:
+      access: read-only
+      show-details: never
+      show-components: never
+      probes:
+        enabled: false
+  health:
+    livenessstate:
+      enabled: true
+    readinessstate:
+      enabled: true
