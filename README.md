@@ -2,7 +2,7 @@
 
 Real-time visibility into application health and deployments.
 
-DeployPulse is the application for the **End-to-End CI/CD Pipeline on AWS with Jenkins** portfolio project. It runs as a standalone executable JAR and displays the release metadata, uptime, and health of the instance serving the dashboard.
+DeployPulse is the application for the **End-to-End CI/CD Pipeline on AWS with Jenkins** portfolio project. It displays the release metadata, uptime, and health of the instance serving the dashboard. Its executable WAR runs locally with embedded Tomcat and can also be deployed to an external Tomcat server.
 
 ## Features
 
@@ -13,7 +13,7 @@ DeployPulse is the application for the **End-to-End CI/CD Pipeline on AWS with J
 
 ## Stack and architecture
 
-Java 17, Spring Boot 4.2.0, Spring MVC, embedded Tomcat, Thymeleaf, HTML5, CSS3, vanilla JavaScript, Maven 3.9.16 via Maven Wrapper, Spring Boot Actuator, JUnit 5, Mockito, Checkstyle, and JaCoCo. Dashboard assets are served by the application.
+Java 17, Spring Boot 4.2.0, Spring MVC, Apache Tomcat 11, Thymeleaf, HTML5, CSS3, vanilla JavaScript, Maven 3.9.16 via Maven Wrapper, Spring Boot Actuator, JUnit 5, Mockito, Checkstyle, and JaCoCo. Dashboard assets are served by the application.
 
 Spring MVC serves the Thymeleaf page and two JSON endpoints. Thin controllers delegate to services that read typed deployment configuration, Maven build information, or Spring Boot readiness. Immutable Java records define the API responses. Spring Boot Actuator aggregates registered health indicators independently of the application metadata and runtime endpoints.
 
@@ -38,10 +38,10 @@ Open [http://localhost:8080](http://localhost:8080/). On Windows, use `mvnw.cmd`
 ./mvnw clean package
 ./mvnw clean verify
 ./mvnw checkstyle:checkstyle
-java -jar target/deploypulse-1.0.0.jar
+java -jar target/deploypulse-1.0.0.war
 ```
 
-`clean verify` compiles the project, runs unit and HTTP integration tests, packages the executable JAR, validates Checkstyle, and generates JaCoCo reports. The integration tests start embedded Tomcat on ephemeral ports. They check the default configuration, environment overrides, dashboard and JSON responses, an unhealthy response, and restricted management access. Unit tests use a fixed clock for uptime calculations.
+`clean verify` compiles the project, runs unit and HTTP integration tests, packages the executable WAR, validates Checkstyle, and generates JaCoCo reports. The integration tests start embedded Tomcat on ephemeral ports. They check the default configuration, environment overrides, dashboard URLs at the root and under a named context, JSON responses, an unhealthy response, and restricted management access. Unit tests use a fixed clock for uptime calculations.
 
 `checkstyle:checkstyle` generates `target/site/checkstyle.html` and `target/checkstyle-result.xml`. `checkstyle:check` exits with an error if the project violates `checkstyle.xml`. The check covers main and test Java sources.
 
@@ -49,6 +49,14 @@ java -jar target/deploypulse-1.0.0.jar
 
 - `target/site/jacoco/index.html` for HTML coverage by package and class
 - `target/site/jacoco/jacoco.xml` for future SonarQube import
+
+## External Tomcat
+
+Deploy to **Apache Tomcat 11.0.x** running on Java 17. Spring Boot 4.2.0 requires Jakarta Servlet 6.1 or later, and Tomcat 11.0.x implements Servlet 6.1. [Spring Boot system requirements](https://docs.spring.io/spring-boot/system-requirements.html) · [Apache Tomcat compatibility](https://tomcat.apache.org/whichversion.html)
+
+Place `target/deploypulse-1.0.0.war` in the Tomcat host's application directory, normally `$CATALINA_BASE/webapps`, with the name `ROOT.war` to serve DeployPulse at `/`. A file named `deploypulse.war` serves it under `/deploypulse`. Thymeleaf prefixes the dashboard's asset and API URLs with the assigned context path.
+
+The external Tomcat HTTP connector in `$CATALINA_BASE/conf/server.xml` controls the listening port. The `PORT` application variable applies when running with embedded Tomcat through Maven or `java -jar`.
 
 ## HTTP endpoints
 
@@ -63,7 +71,7 @@ API timestamps are UTC ISO 8601. `buildTime` is `null` when build information is
 
 ## Configuration
 
-With no environment variables set, DeployPulse starts on port 8080 and uses local deployment metadata. Export variables in the shell before launching the application.
+With no environment variables set, embedded Tomcat starts on port 8080 and DeployPulse uses local deployment metadata. Export variables in the shell before launching the application or external Tomcat.
 
 | Variable | Default | Meaning |
 | --- | --- | --- |
@@ -73,14 +81,14 @@ With no environment variables set, DeployPulse starts on port 8080 and uses loca
 | `BUILD_TIME` | Maven build timestamp | Optional ISO 8601 build time override with a UTC designator or offset |
 | `APP_ENV` | `local` | Deployment environment label |
 | `APP_PLATFORM` | `local` | Deployment platform label |
-| `PORT` | `8080` | Embedded Tomcat port |
+| `PORT` | `8080` | Embedded Tomcat port when launched with Maven or `java -jar` |
 | `EXPOSE_INSTANCE_HOSTNAME` | `false` | Include the hostname when enabled and resolvable |
 
 For example, after packaging the application:
 
 ```bash
 APP_ENV=staging BUILD_NUMBER=42 GIT_COMMIT="$(git rev-parse --short HEAD)" \
-  java -jar target/deploypulse-1.0.0.jar
+  java -jar target/deploypulse-1.0.0.war
 ```
 
 The Maven build generates `META-INF/build-info.properties` with the artifact version and build timestamp. Builds launched directly from an IDE without generated build information report an unknown version and a null build timestamp unless overrides are supplied. Values in the metadata table are public to dashboard viewers.
